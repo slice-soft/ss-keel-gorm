@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/glebarez/sqlite"
 	"github.com/slice-soft/ss-keel-core/contracts"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"gorm.io/gorm/schema"
@@ -284,7 +284,7 @@ func TestNew_ReturnsErrorWhenGormOpenFails(t *testing.T) {
 
 func TestNew_ReturnsErrorWhenGettingSQLDBFails(t *testing.T) {
 	const engine = Engine("db-fail")
-	sqliteDB, err := sql.Open("sqlite3", filepath.Join(t.TempDir(), "wrapped.db"))
+	sqliteDB, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "wrapped.db"))
 	if err != nil {
 		t.Fatalf("sql.Open returned error: %v", err)
 	}
