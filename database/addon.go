@@ -45,11 +45,11 @@ func (d *DBinstance) Manifest() contracts.AddonManifest {
 }
 
 // RegisterWithPanel registers this addon with a devpanel PanelRegistry.
-// Call this from your provider setup after creating the DBinstance:
+// In cmd/main.go, pass the panel returned by setupDevPanel:
 //
-//	if panel, ok := app.GetAddon("devpanel").(contracts.PanelRegistry); ok {
-//	    db.RegisterWithPanel(panel)
-//	}
+//	db := setupGorm(app, appLogger)
+//	panel := setupDevPanel(app)
+//	db.RegisterWithPanel(panel)
 func (d *DBinstance) RegisterWithPanel(r contracts.PanelRegistry) {
 	r.RegisterAddon(d)
 }

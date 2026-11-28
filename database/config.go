@@ -40,6 +40,10 @@ type Config struct {
 	GormConfig *gorm.Config
 	SkipPing   bool
 	Logger     contracts.Logger
+	// DisableTracing turns off the OpenTelemetry spans emitted for each query.
+	// Spans go to the global tracer provider (set by ss-keel-otel); with no
+	// provider installed they are no-ops.
+	DisableTracing bool `keel:"database.disable-tracing"`
 }
 
 func (cfg *Config) withDefaults() {
