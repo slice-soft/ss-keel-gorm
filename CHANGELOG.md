@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/slice-soft/ss-keel-gorm/compare/v1.7.2...v1.8.0) (2026-11-28)
+
+
+### Features
+
+* OpenTelemetry span per query ([#38](https://github.com/slice-soft/ss-keel-gorm/issues/38)) ([844d6e5](https://github.com/slice-soft/ss-keel-gorm/commit/844d6e5f7ea5e46f3a7e3e2952a81e58a08f2481))
+
 ## [1.7.2](https://github.com/slice-soft/ss-keel-gorm/compare/v1.7.1...v1.7.2) (2026-11-28)
 
 
