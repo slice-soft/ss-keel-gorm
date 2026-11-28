@@ -35,6 +35,21 @@ The Keel CLI will:
 
 ---
 
+## 🔭 Query tracing
+
+Every GORM operation emits an OpenTelemetry client span — `SELECT items`,
+`INSERT items`, ... — as a child of the request span when the query runs with
+`db.WithContext(ctx)` (the generated repositories do). Spans carry
+`db.system`, `db.collection.name`, `db.operation.name`, `db.query.text`
+(placeholders only, never bound values) and `db.response.returned_rows`;
+`gorm.ErrRecordNotFound` is not an error.
+
+The spans go to the global tracer provider, so they appear as soon as
+`ss-keel-otel` is enabled and cost nothing otherwise. Set
+`database.disable-tracing=true` to turn them off.
+
+---
+
 ## ⚙️ Configuration
 
 ### Via DSN (recommended)

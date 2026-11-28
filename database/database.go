@@ -45,6 +45,10 @@ func New(cfg Config) (*DBinstance, error) {
 		return nil, fmt.Errorf("unable to open database: %w", err)
 	}
 
+	if !cfg.DisableTracing {
+		registerTracing(db, dbSystem(cfg.Engine))
+	}
+
 	sqlDB, err := db.DB()
 	if err != nil {
 		return nil, fmt.Errorf("unable to get sql db: %w", err)
@@ -199,4 +203,22 @@ func (d *DBinstance) registerCallbacks() {
 	d.DB.Callback().Delete().After("gorm:delete").Register("keel:after_delete", func(tx *gorm.DB) {
 		d.emitGORMEvent(tx, "delete")
 	})
+}
+
+// dbSystem maps an engine to the db.system value of the OTel semantic conventions.
+func dbSystem(engine Engine) string {
+	switch engine {
+	case EnginePostgres:
+		return "postgresql"
+	case EngineMySQL:
+		return "mysql"
+	case EngineMariaDB:
+		return "mariadb"
+	case EngineSQLServer:
+		return "mssql"
+	case EngineOracle:
+		return "oracle"
+	default:
+		return string(engine)
+	}
 }
