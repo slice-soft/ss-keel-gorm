@@ -12,6 +12,9 @@
         "mysql",
         "sqlserver"
     ],
+    "panel": {
+        "register": "db"
+    },
     "steps": [
         {
             "type": "go_get",
