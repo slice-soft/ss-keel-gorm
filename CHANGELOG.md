@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/slice-soft/ss-keel-gorm/compare/v1.7.1...v1.7.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* use a pure-Go SQLite driver ([#36](https://github.com/slice-soft/ss-keel-gorm/issues/36)) ([67093b7](https://github.com/slice-soft/ss-keel-gorm/commit/67093b7735d8e1fa5cd95eb190bd2154ad62ce04))
+
 ## [1.7.1](https://github.com/slice-soft/ss-keel-gorm/compare/v1.7.0...v1.7.1) (2026-05-08)
 
 
