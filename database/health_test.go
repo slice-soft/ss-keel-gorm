@@ -48,4 +48,3 @@ func TestHealthChecker_CheckReturnsErrorWhenClosed(t *testing.T) {
 		t.Fatal("expected error after closing database")
 	}
 }
-
