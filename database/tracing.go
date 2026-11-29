@@ -29,7 +29,7 @@ func registerTracing(db *gorm.DB, system string) {
 
 	before := func(operation string) func(*gorm.DB) {
 		return func(tx *gorm.DB) {
-			if tx.Statement == nil || tx.Statement.Context == nil {
+			if skipStatement(tx) || tx.Statement.Context == nil {
 				return
 			}
 			ctx, span := tracer.Start(tx.Statement.Context, operation,
@@ -53,15 +53,19 @@ func registerTracing(db *gorm.DB, system string) {
 			}
 			defer span.End()
 
-			table := tx.Statement.Table
-			name := strings.ToUpper(operation)
-			if table != "" {
+			sql := tx.Statement.SQL.String()
+			op := strings.ToUpper(operation)
+			if op == "RAW" {
+				op = sqlOperation(sql)
+			}
+			name := op
+			if table := statementTable(tx); table != "" && operation != "raw" {
 				name += " " + table
 				span.SetAttributes(attribute.String("db.collection.name", table))
 			}
 			span.SetName(name)
-			span.SetAttributes(attribute.String("db.operation.name", strings.ToUpper(operation)))
-			if sql := tx.Statement.SQL.String(); sql != "" {
+			span.SetAttributes(attribute.String("db.operation.name", op))
+			if sql != "" {
 				if len(sql) > maxSQLChars {
 					sql = sql[:maxSQLChars]
 				}
@@ -90,4 +94,42 @@ func registerTracing(db *gorm.DB, system string) {
 	_ = cb.Row().After("gorm:row").Register("keel:otel_after_row", after("select"))
 	_ = cb.Raw().Before("gorm:raw").Register("keel:otel_before_raw", before("raw"))
 	_ = cb.Raw().After("gorm:raw").Register("keel:otel_after_raw", after("raw"))
+}
+
+// skipStatement reports statements that send nothing to the database: GORM
+// runs a subquery's callbacks in DryRun mode only to build its SQL.
+func skipStatement(tx *gorm.DB) bool {
+	return tx.Statement == nil || tx.DryRun
+}
+
+// statementTable returns the table a statement targets, without the alias of
+// Table("users AS u") or quoting. GORM keeps the alias in Statement.Table and
+// the full expression in Statement.TableExpr.
+func statementTable(tx *gorm.DB) string {
+	table := tx.Statement.Table
+	if expr := tx.Statement.TableExpr; expr != nil && !strings.HasPrefix(strings.TrimSpace(expr.SQL), "(") {
+		table = expr.SQL
+	}
+	if table == "" && tx.Statement.Schema != nil {
+		table = tx.Statement.Schema.Table
+	}
+	if fields := strings.Fields(table); len(fields) > 0 {
+		table = fields[0]
+	}
+	return strings.Trim(table, "`\"[]")
+}
+
+// sqlOperation is the first keyword of a raw statement (SELECT, UPDATE, ...).
+func sqlOperation(sql string) string {
+	fields := strings.Fields(sql)
+	if len(fields) == 0 {
+		return "RAW"
+	}
+	op := strings.ToUpper(strings.TrimLeft(fields[0], "("))
+	for _, r := range op {
+		if r < 'A' || r > 'Z' {
+			return "RAW"
+		}
+	}
+	return op
 }
