@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1](https://github.com/slice-soft/ss-keel-gorm/compare/v1.8.0...v1.8.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* tracing of subqueries and aliased tables, Go 1.25.0 ([#41](https://github.com/slice-soft/ss-keel-gorm/issues/41)) ([aca7bd9](https://github.com/slice-soft/ss-keel-gorm/commit/aca7bd9c3cfd053a95c7952bd2531302a0ba2824))
+
 ## [1.8.0](https://github.com/slice-soft/ss-keel-gorm/compare/v1.7.2...v1.8.0) (2026-11-28)
 
 
