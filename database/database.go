@@ -141,6 +141,9 @@ func (d *DBinstance) tryEmit(e contracts.PanelEvent) {
 }
 
 func (d *DBinstance) emitGORMEvent(tx *gorm.DB, op string) {
+	if skipStatement(tx) {
+		return
+	}
 	var elapsed time.Duration
 	if v, ok := tx.InstanceGet("keel:start"); ok {
 		if start, ok2 := v.(time.Time); ok2 {
@@ -151,7 +154,7 @@ func (d *DBinstance) emitGORMEvent(tx *gorm.DB, op string) {
 	level := "info"
 	detail := map[string]any{
 		"operation":   op,
-		"table":       tx.Statement.Table,
+		"table":       statementTable(tx),
 		"rows":        tx.Statement.RowsAffected,
 		"duration_ms": elapsed.Milliseconds(),
 		"slow":        elapsed > 200*time.Millisecond,
