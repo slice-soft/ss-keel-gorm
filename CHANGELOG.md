@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/slice-soft/ss-keel-gorm/compare/v1.8.1...v1.9.0) (2026-11-30)
+
+
+### Features
+
+* FindPage with scopes; FindAll orders and normalizes pages ([#43](https://github.com/slice-soft/ss-keel-gorm/issues/43)) ([2d9ba80](https://github.com/slice-soft/ss-keel-gorm/commit/2d9ba80f2ecfc1bc55b7afbec0dc128192e1d248))
+
 ## [1.8.1](https://github.com/slice-soft/ss-keel-gorm/compare/v1.8.0...v1.8.1) (2026-11-29)
 
 
