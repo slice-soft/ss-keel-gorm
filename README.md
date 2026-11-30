@@ -144,6 +144,7 @@ func NewUserRepository(db *database.DBinstance) *UserRepository {
 ```
 
 Available methods: `FindByID`, `FindAll` (paginated), `Create`, `Update`, `Patch`, `Delete`.
+- `FindPage(ctx, q, scopes...)` — a page of the rows the scopes select (filter, order), with the total. Without an `Order` scope pages are ordered by primary key.
 Use `DB()` to access the underlying `*gorm.DB` for custom queries.
 
 ---
