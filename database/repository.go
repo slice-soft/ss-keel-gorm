@@ -7,6 +7,7 @@ import (
 	"github.com/slice-soft/ss-keel-core/contracts"
 	"github.com/slice-soft/ss-keel-core/core/httpx"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // GormRepository is a generic CRUD repository backed by GORM.
@@ -48,23 +49,63 @@ func (r *GormRepository[T, ID]) FindByID(ctx context.Context, id ID) (*T, error)
 	return &entity, result.Error
 }
 
-// FindAll returns a paginated list of all entities.
+// FindAll returns a paginated list of all entities, ordered by primary key.
 func (r *GormRepository[T, ID]) FindAll(ctx context.Context, q httpx.PageQuery) (httpx.Page[T], error) {
-	var items []T
+	return r.FindPage(ctx, q)
+}
+
+// FindPage returns one page of the entities the scopes select, with the total
+// count. Scopes filter and order the query, e.g. for a multi-tenant table:
+//
+//	repo.FindPage(ctx, q, func(db *gorm.DB) *gorm.DB {
+//		return db.Where("tenant_id = ?", tenantID).Order("created_at DESC")
+//	})
+//
+// Without an Order scope the page is ordered by primary key: OFFSET paging
+// over an unordered query can repeat or skip rows between pages. An empty
+// page has Data [] (never null).
+func (r *GormRepository[T, ID]) FindPage(ctx context.Context, q httpx.PageQuery, scopes ...func(*gorm.DB) *gorm.DB) (httpx.Page[T], error) {
+	q = normalizePageQuery(q)
+	items := []T{}
 	var total int64
 
-	db := r.db.WithContext(ctx).Model(new(T))
-
-	if err := db.Count(&total).Error; err != nil {
+	base := r.db.WithContext(ctx).Model(new(T))
+	// Applied now, not with db.Scopes (which runs them at execution): the
+	// default order below must see an ORDER BY a scope adds.
+	for _, scope := range scopes {
+		base = scope(base)
+	}
+	if err := base.Session(&gorm.Session{}).Count(&total).Error; err != nil {
 		return httpx.Page[T]{}, err
 	}
 
-	offset := (q.Page - 1) * q.Limit
-	if err := db.Offset(offset).Limit(q.Limit).Find(&items).Error; err != nil {
+	query := base.Session(&gorm.Session{})
+	if !hasOrder(query) {
+		query = query.Order(clause.OrderByColumn{Column: clause.Column{Table: clause.CurrentTable, Name: clause.PrimaryKey}})
+	}
+	if err := query.Offset((q.Page - 1) * q.Limit).Limit(q.Limit).Find(&items).Error; err != nil {
 		return httpx.Page[T]{}, err
 	}
 
 	return httpx.NewPage(items, int(total), q.Page, q.Limit), nil
+}
+
+func hasOrder(db *gorm.DB) bool {
+	_, ok := db.Statement.Clauses["ORDER BY"]
+	return ok
+}
+
+func normalizePageQuery(q httpx.PageQuery) httpx.PageQuery {
+	if q.Page < 1 {
+		q.Page = 1
+	}
+	if q.Limit < 1 {
+		q.Limit = 20
+	}
+	if q.Limit > 100 {
+		q.Limit = 100
+	}
+	return q
 }
 
 // Create inserts a new entity into the database.
