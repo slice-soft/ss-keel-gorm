@@ -5,7 +5,7 @@ Official GORM addon for Keel — SQL persistence with PostgreSQL, MySQL, MariaDB
 
 [![CI](https://github.com/slice-soft/ss-keel-gorm/actions/workflows/ci.yml/badge.svg)](https://github.com/slice-soft/ss-keel-gorm/actions)
 [![Release](https://img.shields.io/github/v/release/slice-soft/ss-keel-gorm)](https://github.com/slice-soft/ss-keel-gorm/releases)
-![Go](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)
 [![Go Report Card](https://goreportcard.com/badge/github.com/slice-soft/ss-keel-gorm)](https://goreportcard.com/report/github.com/slice-soft/ss-keel-gorm)
 [![Go Reference](https://pkg.go.dev/badge/github.com/slice-soft/ss-keel-gorm.svg)](https://pkg.go.dev/github.com/slice-soft/ss-keel-gorm)
 ![License](https://img.shields.io/badge/License-MIT-green)
