@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/slice-soft/ss-keel-gorm/compare/v1.9.0...v1.10.0) (2026-11-30)
+
+
+### Features
+
+* require Go 1.26 ([#45](https://github.com/slice-soft/ss-keel-gorm/issues/45)) ([91f55db](https://github.com/slice-soft/ss-keel-gorm/commit/91f55db3b693e5a0b84ff651a3eafcc80f47e1c0))
+
 ## [1.9.0](https://github.com/slice-soft/ss-keel-gorm/compare/v1.8.1...v1.9.0) (2026-11-30)
 
 
