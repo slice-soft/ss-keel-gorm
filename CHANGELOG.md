@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.1](https://github.com/slice-soft/ss-keel-gorm/compare/v1.10.0...v1.10.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** require ss-keel-core v0.17.0 ([#47](https://github.com/slice-soft/ss-keel-gorm/issues/47)) ([67a428f](https://github.com/slice-soft/ss-keel-gorm/commit/67a428f2a355b6abd508a466d59ab96c3f4b50ff))
+
 ## [1.10.0](https://github.com/slice-soft/ss-keel-gorm/compare/v1.9.0...v1.10.0) (2026-11-30)
 
 
